@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tugas 2: Scene Bundaran ITS (WebGL)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #3b2a1f;
+        --brown: #7a5233;
+        --frame: #6b4a32;
+        --soft: #f1e9dc;
+        --line: #d9ccb8;
+        --acc: #c8643b;
+        --paper: #fffdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: #f4f1ea;
+        line-height: 1.6;
+      }
+
+      header {
+        text-align: center;
+        padding: 8px 16px 2px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--brown);
+        letter-spacing: -0.01em;
+      }
+
+      header p {
+        margin: 2px auto;
+        max-width: 760px;
+        font-size: 0.82rem;
+        color: #5c4636;
+      }
+
+      .kel {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 3px 12px;
+        border: 2px solid var(--frame);
+        border-radius: 999px;
+        background: var(--paper);
+        font-size: 0.9rem;
+      }
+
+      main {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 4px 22px 32px;
+      }
+
+      section {
+        margin: 8px 0 28px;
+      }
+
+      main > section:first-child {
+        margin-top: 28px;
+        margin-bottom: 8vh;
+      }
+
+      h2 {
+        margin: 0 0 9px;
+        font-size: 1.12rem;
+        font-weight: 600;
+        color: var(--brown);
+        text-align: center;
+      }
+
+      h2::after {
+        content: "";
+        display: block;
+        width: 56px;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--acc);
+        margin: 8px auto 0;
+      }
+
+      .frame {
+        background: var(--paper);
+        border: 4px solid var(--frame);
+        box-shadow:
+          0 0 0 2px #e6d9c4 inset,
+          0 6px 16px #6b4a3233;
+        padding: 14px 18px 18px;
+      }
+
+      .frame h3 {
+        margin: 0 0 12px;
+        text-align: center;
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      /* Layout utama: media tetap proporsional, WebGL mengikuti tinggi kolom kiri */
+      .cmp {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.58fr) minmax(0, 1.42fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      /* Foto dan video ditumpuk tanpa mengubah rasio aslinya */
+      .source-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .source-column .frame {
+        flex: 0 0 auto;
+        min-height: 0;
+        padding: 9px 12px 10px;
+      }
+
+      .source-column .frame h3 {
+        margin: 0 0 6px;
+        font-size: 0.88rem;
+      }
+
+      .source-column figure {
+        margin: 0;
+      }
+
+      .source-column figure img,
+      .source-column video {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        display: block;
+        border-radius: 3px;
+        background: #000;
+      }
+
+      .source-column figcaption,
+      .source-column .cap {
+        margin-top: 4px;
+        font-size: 0.7rem;
+        line-height: 1.25;
+      }
+
+      /* WebGL mengikuti tinggi alami foto + video*/
+      .webgl-frame {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        padding: 9px 12px 10px;
+      }
+
+      .webgl-frame h3 {
+        margin: 0 0 6px;
+        font-size: 0.88rem;
+      }
+
+      .webgl-frame .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        position: relative;
+      }
+
+      .webgl-frame .stage canvas {
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: auto;
+        display: block;
+        border-radius: 3px;
+        background: #000;
+      }
+
+      @media (max-width: 860px) {
+        .cmp {
+          grid-template-columns: 1fr;
+        }
+        .webgl-frame {
+          min-height: 360px;
+        }
+      }
+
+      .box figure {
+        margin: 0;
+      }
+
+      .box img,
+      .box video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        display: block;
+        border-radius: 3px;
+        background: #000;
+        object-fit: cover;
+      }
+
+      figcaption,
+      .cap {
+        font-size: 0.82rem;
+        color: #7b6552;
+        margin-top: 8px;
+        text-align: center;
+      }
+
+      .stage {
+        position: relative;
+      }
+
+      .stage canvas {
+        touch-action: none;
+        cursor: grab;
+      }
+
+      #overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 3px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #fps {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        background: #000a;
+        color: #fff;
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+
+      .ctrl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        justify-content: center;
+        margin-top: 8px;
+        font-size: 0.8rem;
+      }
+
+      button {
+        font: inherit;
+        border: 2px solid var(--frame);
+        background: var(--paper);
+        padding: 3px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        color: var(--ink);
+        transition: background 0.15s;
+      }
+
+      button:hover {
+        background: var(--soft);
+      }
+
+      button.on {
+        background: var(--acc);
+        color: #fff;
+        border-color: var(--acc);
+      }
+
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      input[type="range"] {
+        width: 115px;
+        accent-color: var(--acc);
+      }
+
+      input[type="checkbox"] {
+        accent-color: var(--acc);
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 9px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--soft);
+        color: var(--brown);
+        font-weight: 600;
+      }
+
+      .lead {
+        max-width: 860px;
+        margin: 0 auto 16px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: #5c4636;
+      }
+
+      .vid {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      /* Tampilan tree scene graph */
+      #tree {
+        font-size: 0.85rem;
+        overflow: auto;
+        max-height: 560px;
+        padding: 4px;
+      }
+
+      #tree ul {
+        list-style: none;
+        margin: 0;
+        padding-left: 20px;
+        border-left: 1px solid #cdb99d;
+      }
+
+      #tree > ul {
+        border-left: 0;
+        padding-left: 6px;
+      }
+
+      #tree li {
+        margin: 3px 0;
+        position: relative;
+      }
+
+      #tree li::before {
+        content: "";
+        position: absolute;
+        left: -20px;
+        top: 0.75em;
+        width: 14px;
+        border-top: 1px solid #cdb99d;
+      }
+
+      #tree > ul > li::before {
+        display: none;
+      }
+
+      #tree summary {
+        cursor: pointer;
+      }
+
+      .lbl.grp {
+        font-weight: 600;
+      }
+
+      .lbl.leaf {
+        color: #4d3a2c;
+      }
+
+      .lbl i {
+        color: #9a8470;
+        font-style: normal;
+        font-size: 0.8rem;
+        margin-left: 6px;
+      }
+
+      .lbl b {
+        color: var(--acc);
+      }
+
+      .rootlbl {
+        font-weight: 700;
+        color: var(--brown);
+        padding: 2px 6px;
+      }
+
+      @media (min-width: 861px) and (max-height: 900px) {
+        header {
+          padding-top: 4px;
+        }
+        header h1 {
+          font-size: 1.25rem;
+        }
+        header p {
+          font-size: 0.76rem;
+        }
+        .kel {
+          font-size: 0.76rem;
+          margin-top: 3px;
+          padding: 2px 10px;
+        }
+        main {
+          padding-top: 2px;
+        }
+        section {
+          margin-top: 5px;
+        }
+        h2 {
+          font-size: 1rem;
+          margin-bottom: 6px;
+        }
+        h2::after {
+          margin-top: 5px;
+        }
+        .ctrl {
+          margin-top: 6px;
+          gap: 5px 8px;
+        }
+        button {
+          padding: 2px 9px;
+        }
+      }
+
+      .note {
+        text-align: center;
+        color: #7b6552;
+        font-size: 0.82rem;
+        margin: 14px 0 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Tugas 2: Scene Area di Sekitar ITS</h1>
+      <p>Objek Bundaran ITS dan Gerbang Masuk</p>
+      <div class="kel">
+        <b>Anggota kelompok:</b> Kartika Nana Naulita (5025241021) dan
+        Via Hana Nurma Putri (5025241048)
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Perbandingan Objek Asli dan Hasil WebGL</h2>
+
+        <div class="cmp">
+          <!-- Kolom kiri: foto dan video -->
+          <div class="source-column">
+            <div class="box frame">
+              <h3>Foto asli</h3>
+              <figure>
+                <img
+                  id="realPhoto"
+                  src="assets/foto-depan.jpg"
+                  alt="Foto asli Bundaran ITS"
+                />
+                <figcaption id="photoCap">Foto asli, tampak depan</figcaption>
+              </figure>
+            </div>
+
+            <div class="box frame">
+              <h3>Video objek asli</h3>
+              <video
+                src="assets/video-objek-asli.mp4"
+                controls
+                preload="metadata"
+                playsinline
+              ></video>
+              <div class="cap">Rekaman drone Bundaran ITS</div>
+            </div>
+          </div>
+
+          <!-- Kolom kanan: WebGL -->
+          <div class="box frame webgl-frame">
+            <h3>Hasil (WebGL + JavaScript)</h3>
+            <div class="stage">
+              <canvas id="glcanvas"></canvas>
+              <span id="fps"></span>
+              <span id="stats" hidden></span>
+            </div>
+            <div class="cap">Canvas WebGL</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <b>Kamera:</b>
+          <button data-cam="front">Tampak depan</button>
+          <button data-cam="top">Tampak atas</button>
+          <button data-cam="tulisan">Tulisan di tanah</button>
+          <button data-cam="rektor">Rektorat &amp; kolam</button>
+          <button data-cam="tower">Menara &amp; kampus</button>
+          <button data-cam="kota">Cakrawala kota</button>
+          <button data-cam="tour">Tur otomatis</button>
+          <button data-cam="follow">Ikut mobil</button>
+          <button data-cam="free">Bebas</button>
+        </div>
+
+        <div class="ctrl">
+          <label
+            >Jam
+            <input
+              id="time"
+              type="range"
+              min="5.5"
+              max="19.5"
+              step="0.05"
+              value="10"
+            />
+            <span id="timeLabel">10.00</span></label
+          >
+          <label
+            ><input id="chkCycle" type="checkbox" /> Siklus siang dan
+            malam</label
+          >
+          <label
+            ><input id="chkShadow" type="checkbox" checked /> Bayangan</label
+          >
+          <label><input id="chkAnim" type="checkbox" checked /> Animasi</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Desain Tree Hubungan Antar Objek</h2>
+        <p class="lead">
+          Pohon di bawah dibaca langsung dari scene graph yang dipakai program.
+          Objek anak ikut bergerak mengikuti induknya, misalnya roda mengikuti
+          mobil dan mobil mengikuti jalur. Klik panah untuk membuka cabang.
+        </p>
+        <div class="frame"><div id="tree"></div></div>
+      </section>
+
+      <section>
+        <h2>Pembagian Tugas</h2>
+        <div class="frame">
+          <table>
+            <tr>
+              <th style="width: 34%">Bagian pekerjaan</th>
+              <th>Isi pekerjaan</th>
+              <th style="width: 18%">Penanggung jawab</th>
+            </tr>
+            <tr>
+              <td>Bundaran dan jalan</td>
+              <td>
+                Gerbang masuk ITS (menara rangka baja, bendera, spanduk). Jalan
+                melingkar, trotoar paving, pulau taman bunga (pola panah), 6
+                jalur akses (2 depan keluar, 1 kiri, 1 kanan, 2 masuk ke ITS),
+                marka, zebra cross
+              </td>
+              <td>Kartika Nana Naulita (5025241021)</td>
+            </tr>
+            <tr>
+              <td>Jembatan penyeberangan</td>
+              <td>
+                Dek melengkung, pilar, huruf 3D balok + logo ITS (menghadap
+                luar), pos jaga, baliho, pagar, tiang bendera
+              </td>
+              <td>Kartika Nana Naulita (5025241021)</td>
+            </tr>
+            <tr>
+              <td>Pohon dan lingkungan</td>
+              <td>Pohon trembesi, semak median, langit</td>
+              <td>Via Hana Nurma Putri (5025241048)</td>
+            </tr>
+            <tr>
+              <td>Kawasan kampus</td>
+              <td>
+                Gedung Rektorat (badan, atap joglo, sayap, portico, kolom, huruf
+                3D, bendera), kolam + air mancur, pohon berbunga, Tower 1 ITS,
+                menara kaca, ratusan gedung atap oranye dan kota jauh (static
+                batching)
+              </td>
+              <td>Via Hana Nurma Putri (5025241048)</td>
+            </tr>
+            <tr>
+              <td>Kendaraan dan animasi</td>
+              <td>
+                Model mobil berhierarki, jalur kendaraan, roda berputar, bendera
+                berkibar, pohon bergoyang
+              </td>
+              <td>Via Hana Nurma Putri (5025241048)</td>
+            </tr>
+            <tr>
+              <td>Kamera, pencahayaan, tekstur</td>
+              <td>
+                Kamera orbit, 6 preset (depan, atas, Rektorat, menara, kota),
+                tur otomatis, bayangan, siang dan malam, tekstur prosedural
+              </td>
+              <td>
+                Kartika Nana Naulita (5025241021) dan Via Hana Nurma Putri
+                (5025241048)
+              </td>
+            </tr>
+            <tr>
+              <td>Halaman utama dan laporan</td>
+              <td>Halaman ini, perbandingan foto, video, tree, penjelasan</td>
+              <td>
+                Kartika Nana Naulita (5025241021) dan Via Hana Nurma Putri
+                (5025241048)
+              </td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/lib.js"></script>
+    <script src="js/textures.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/campus.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

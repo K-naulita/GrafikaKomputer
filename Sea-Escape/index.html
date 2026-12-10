@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Tugas 1 Grafika Komputer</title>
+
+    <!-- Anggota Kelompok
+      1. Kartika Nana Naulita - 5025241021
+      2. Via Hana Nurma Putri - 5025241048
+      Kelas: Grafika Komputer E
+    -->
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Body */
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #f3efe6;
+        font-family: "Poppins", Arial, sans-serif;
+        color: #222;
+        text-align: center;
+      }
+
+      /* Judul */
+      h1 {
+        margin: 0 0 25px;
+        line-height: 1.45;
+      }
+
+      .judul-utama {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      .subjudul {
+        display: block;
+        font-size: 24px;
+        font-weight: 500;
+      }
+
+      /* Baris gambar */
+      .row {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      /* Frame */
+      figure {
+        margin: 0;
+        padding: 12px;
+        background: #fffdf7;
+        border: 8px solid #6b4f32;
+        outline: 3px solid #d8b98c;
+        outline-offset: -7px;
+        border-radius: 4px;
+
+        box-shadow:
+          0 5px 12px rgba(0, 0, 0, 0.25),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+      }
+
+      /* Keterangan gambar */
+      figcaption {
+        margin: 0 0 12px;
+        padding: 4px 8px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      /* Gambar dan Canvas */
+      img,
+      canvas {
+        display: block;
+        width: auto;
+        height: min(82vh, 1104px);
+        aspect-ratio: 2 / 3;
+      }
+
+      /* Tablet */
+      @media (max-width: 900px) {
+        .judul-utama {
+          font-size: 25px;
+        }
+
+        .subjudul {
+          font-size: 20px;
+        }
+
+        .row {
+          gap: 18px;
+        }
+
+        img,
+        canvas {
+          height: min(75vh, 850px);
+        }
+
+        figcaption {
+          font-size: 18px;
+        }
+      }
+
+      /* HP */
+      @media (max-width: 600px) {
+        body {
+          padding: 12px;
+        }
+
+        .judul-utama {
+          font-size: 21px;
+        }
+
+        .subjudul {
+          font-size: 17px;
+        }
+
+        figure {
+          padding: 8px;
+          border-width: 6px;
+        }
+
+        figcaption {
+          margin-bottom: 8px;
+          font-size: 17px;
+        }
+
+        img,
+        canvas {
+          width: min(90vw, 500px);
+          height: auto;
+          aspect-ratio: 2 / 3;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Judul tugas -->
+    <h1>
+      <span class="judul-utama">
+        TUGAS 1 GRAFIKA KOMPUTER
+      </span>
+
+      <span class="subjudul">
+        Duplikasi Gambar Keindahan Dunia Bawah Laut dengan Penambahan
+        Objek Bergerak (Animasi)
+      </span>
+    </h1>
+
+    <!-- Referensi dan hasil -->
+    <div class="row">
+      <!-- Referensi -->
+      <figure>
+        <figcaption>Referensi</figcaption>
+
+        <img
+          src="referensi.jpg"
+          alt="Gambar referensi"
+        />
+      </figure>
+
+      <!-- Hasil WebGL -->
+      <figure>
+        <figcaption>
+          Hasil (WebGL+JavaScript)
+        </figcaption>
+
+        <canvas
+          id="c"
+          width="1472"
+          height="2208"
+        ></canvas>
+      </figure>
+    </div>
+
+    <!-- JavaScript WebGL -->
+    <script src="script.js"></script>
+  </body>
+</html>
